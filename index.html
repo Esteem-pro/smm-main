@@ -273,6 +273,8 @@
             const [isRubricDropdownOpen, setIsRubricDropdownOpen] = useState(false);
 
             const [copyPlanModalOpen, setCopyPlanModalOpen] = useState(false);
+const [selectedCopyRubrics, setSelectedCopyRubrics] = useState([]);
+const [copyPostsToo, setCopyPostsToo] = useState(true);
             const [editingPlanId, setEditingPlanId] = useState(null);
             
             const [dragOverDay, setDragOverDay] = useState(null);
@@ -655,25 +657,58 @@
                 setEditingPlanId(null);
             };
 
+const openCopyPlanModal = (withPosts = true) => {
+                setSelectedCopyRubrics(currentMonthRubrics.map(r => r.name)); // По умолчанию все галочки стоят
+                setCopyPostsToo(withPosts);
+                setCopyPlanModalOpen(true);
+            };
+
+            const handleToggleCopyRubric = (rubricName) => {
+                setSelectedCopyRubrics(prev => 
+                    prev.includes(rubricName) ? prev.filter(n => n !== rubricName) : [...prev, rubricName]
+                );
+            };
+
             const handleCopyPlan = (e) => {
                 e.preventDefault();
                 const formData = new FormData(e.target);
                 const targetSocial = formData.get('targetSocial');
                 if(!targetSocial) return;
+                if(selectedCopyRubrics.length === 0) {
+                    alert('Выберите хотя бы одну рубрику для копирования');
+                    return;
+                }
 
                 const updates = {};
-                currentMonthRubrics.forEach(r => {
-                    const newId = db.ref().push().key;
-                    const {id, ...rest} = r;
-                    updates[`monthlyRubrics/${newId}`] = { ...rest, social: targetSocial };
-                });
-                currentMonthPosts.forEach(p => {
-                    const newId = db.ref().push().key;
-                    const {id, ...rest} = p;
-                    updates[`posts/${newId}`] = { ...rest, social: targetSocial };
-                });
+                // Проверяем, какие рубрики уже есть в целевой соцсети в этом месяце, чтобы не дублировать
+                const targetExistingRubrics = monthlyRubrics.filter(
+                    r => r.year === currentYear && r.month === currentMonth && r.social === targetSocial
+                );
 
-                db.ref('shared_workspace').update(updates);
+                currentMonthRubrics
+                    .filter(r => selectedCopyRubrics.includes(r.name))
+                    .forEach(r => {
+                        const alreadyExists = targetExistingRubrics.some(tr => tr.name === r.name);
+                        if (!alreadyExists) {
+                            const newId = db.ref().push().key;
+                            const {id, ...rest} = r;
+                            updates[`monthlyRubrics/${newId}`] = { ...rest, social: targetSocial };
+                        }
+                    });
+
+                if (copyPostsToo) {
+                    currentMonthPosts
+                        .filter(p => selectedCopyRubrics.includes(p.rubric))
+                        .forEach(p => {
+                            const newId = db.ref().push().key;
+                            const {id, ...rest} = p;
+                            updates[`posts/${newId}`] = { ...rest, social: targetSocial };
+                        });
+                }
+
+                if (Object.keys(updates).length > 0) {
+                    db.ref('shared_workspace').update(updates);
+                }
                 setCopyPlanModalOpen(false);
                 setActiveSocial(targetSocial); 
             };
@@ -943,9 +978,9 @@
                                                 {activeRubricFilter && <span className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-600/20 text-blue-600 dark:text-blue-400 rounded-md border border-blue-200 dark:border-blue-500/30 flex items-center mt-2 sm:mt-0">Фильтр: {activeRubricFilter} <i className="fas fa-times cursor-pointer ml-1 hover:text-gray-900 dark:hover:text-white" onClick={()=>setActiveRubricFilter(null)}></i></span>}
                                             </h2>
                                             
-                                            <button onClick={() => setCopyPlanModalOpen(true)} className="w-full sm:w-auto px-4 py-2 sm:py-1.5 text-sm sm:text-xs bg-gray-100 dark:bg-[#222] border border-gray-200 dark:border-gray-700 rounded-lg text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
-                                                <i className="fas fa-copy mr-1"></i> Скопировать план
-                                            </button>
+                                            <button onClick={() => openCopyPlanModal(true)} className="w-full sm:w-auto px-4 py-2 sm:py-1.5 text-sm sm:text-xs bg-gray-100 dark:bg-[#222] border border-gray-200 dark:border-gray-700 rounded-lg text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+    <i className="fas fa-copy mr-1"></i> Скопировать план
+</button>
                                         </div>
                                         
                                         <div className="overflow-x-auto pb-4">
@@ -1032,9 +1067,16 @@
                                             <h2 className="text-lg font-bold text-gray-900 dark:text-white">План рубрик</h2>
                                             <p className="text-xs text-gray-500">для {activeSocial}</p>
                                         </div>
-                                        <button onClick={() => setRubricModalOpen(true)} className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white bg-white dark:bg-[#222] p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-colors shrink-0">
-                                            <i className="fas fa-plus"></i>
-                                        </button>
+                                        <div className="flex items-center gap-2">
+                                            {currentMonthRubrics.length > 0 && (
+                                                <button onClick={() => openCopyPlanModal(false)} title="Скопировать план рубрик в другую соцсеть" className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white bg-white dark:bg-[#222] p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-colors shrink-0">
+                                                    <i className="fas fa-copy"></i>
+                                                </button>
+                                            )}
+                                            <button onClick={() => setRubricModalOpen(true)} title="Добавить рубрику" className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white bg-white dark:bg-[#222] p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-colors shrink-0">
+                                                <i className="fas fa-plus"></i>
+                                            </button>
+                                        </div>
                                     </div>
 
                                     {currentMonthRubrics.length === 0 ? (
@@ -1421,28 +1463,82 @@
                             </div>
                         )}
                         
-                        {copyPlanModalOpen && (
+{copyPlanModalOpen && (
                             <div className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
                                 <div className="bg-white dark:bg-[#18181b] border border-gray-200 dark:border-[#27272a] rounded-3xl p-6 sm:p-8 w-full max-w-[500px] shadow-2xl relative" onClick={(e) => e.stopPropagation()}>
                                     <button onClick={() => setCopyPlanModalOpen(false)} className="absolute top-5 right-5 text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
                                         <i className="fas fa-times text-xl"></i>
                                     </button>
-                                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-4 sm:mb-6">Скопировать план</h2>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">Текущая площадка: <strong className="text-gray-900 dark:text-white">{activeSocial}</strong> ({monthNames[currentMonth]})</p>
+                                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">Скопировать план рубрик</h2>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">Из площадки: <strong className="text-gray-900 dark:text-white">{activeSocial}</strong> ({monthNames[currentMonth]})</p>
+                                    
                                     <form onSubmit={handleCopyPlan} className="flex flex-col gap-4">
-                                        <select name="targetSocial" required className="w-full h-[48px] bg-gray-50 dark:bg-[#222225] border border-gray-300 dark:border-[#3f3f46] rounded-[12px] px-4 text-gray-900 dark:text-white text-[15px] outline-none focus:border-blue-500 transition-colors appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20fill%3D%22%23a1a1aa%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%2011L3%206h10l-5%205z%22%2F%3E%3C%2Fsvg%3E')] bg-[position:right_16px_center] bg-no-repeat cursor-pointer text-left m-0 box-border">
-                                            <option value="">Выберите площадку...</option>
-                                            {visibleSocials.filter(s => s.name !== activeSocial).map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
-                                        </select>
+                                        <div>
+                                            <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider block mb-2">Куда скопировать:</label>
+                                            <select name="targetSocial" required className="w-full h-[48px] bg-gray-50 dark:bg-[#222225] border border-gray-300 dark:border-[#3f3f46] rounded-[12px] px-4 text-gray-900 dark:text-white text-[15px] outline-none focus:border-blue-500 transition-colors appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20fill%3D%22%23a1a1aa%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%2011L3%206h10l-5%205z%22%2F%3E%3C%2Fsvg%3E')] bg-[position:right_16px_center] bg-no-repeat cursor-pointer text-left m-0 box-border">
+                                                <option value="">Выберите площадку...</option>
+                                                {visibleSocials.filter(s => s.name !== activeSocial).map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
+                                            </select>
+                                        </div>
+
+                                        <div>
+                                            <div className="flex justify-between items-center mb-2">
+                                                <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Рубрики ({selectedCopyRubrics.length} из {currentMonthRubrics.length}):</label>
+                                                {currentMonthRubrics.length > 0 && (
+                                                    <button 
+                                                        type="button" 
+                                                        onClick={() => setSelectedCopyRubrics(selectedCopyRubrics.length === currentMonthRubrics.length ? [] : currentMonthRubrics.map(r => r.name))}
+                                                        className="text-xs text-blue-600 dark:text-blue-400 hover:underline font-medium"
+                                                    >
+                                                        {selectedCopyRubrics.length === currentMonthRubrics.length ? 'Снять все' : 'Выбрать все'}
+                                                    </button>
+                                                )}
+                                            </div>
+
+                                            {currentMonthRubrics.length === 0 ? (
+                                                <div className="text-sm text-gray-400 dark:text-gray-500 py-4 text-center bg-gray-50 dark:bg-[#222225] rounded-xl border border-gray-200 dark:border-[#3f3f46]">
+                                                    В текущем месяце нет рубрик для копирования
+                                                </div>
+                                            ) : (
+                                                <div className="flex flex-col gap-2 max-h-56 overflow-y-auto pr-1">
+                                                    {currentMonthRubrics.map(r => (
+                                                        <label key={r.id} className="flex items-center justify-between gap-3 p-3 rounded-xl border border-gray-200 dark:border-[#3f3f46] hover:bg-gray-50 dark:hover:bg-[#222225] cursor-pointer transition-colors select-none">
+                                                            <div className="flex items-center gap-3 min-w-0">
+                                                                <input 
+                                                                    type="checkbox" 
+                                                                    checked={selectedCopyRubrics.includes(r.name)} 
+                                                                    onChange={() => handleToggleCopyRubric(r.name)} 
+                                                                    className="w-5 h-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 shrink-0 cursor-pointer" 
+                                                                />
+                                                                <span className="text-sm font-medium text-gray-900 dark:text-white truncate">{r.name}</span>
+                                                            </div>
+                                                            <span className="text-xs font-mono bg-gray-100 dark:bg-[#111113] text-gray-600 dark:text-gray-400 px-2 py-1 rounded-md border border-gray-200 dark:border-[#27272a] shrink-0">
+                                                                план: {r.plan}
+                                                            </span>
+                                                        </label>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <label className="flex items-center gap-3 pt-1 cursor-pointer select-none">
+                                            <input 
+                                                type="checkbox" 
+                                                checked={copyPostsToo} 
+                                                onChange={(e) => setCopyPostsToo(e.target.checked)} 
+                                                className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer" 
+                                            />
+                                            <span className="text-xs text-gray-600 dark:text-gray-400">Также скопировать посты из сетки по выбранным рубрикам</span>
+                                        </label>
                                         
-                                        <div className="h-px w-full bg-gray-200 dark:bg-[#27272a] my-2"></div>
+                                        <div className="h-px w-full bg-gray-200 dark:bg-[#27272a] my-1"></div>
                                         
                                         <div className="flex justify-end gap-3">
                                             <button type="button" onClick={() => setCopyPlanModalOpen(false)} className="px-5 py-3 font-semibold text-[15px] bg-gray-100 dark:bg-[#222225] hover:bg-gray-200 dark:hover:bg-[#2a2a2e] text-gray-700 dark:text-gray-300 rounded-xl transition-colors">
                                                 Отмена
                                             </button>
-                                            <button type="submit" disabled={visibleSocials.length < 2} className="px-5 py-3 font-semibold text-[15px] bg-blue-600 dark:bg-[#2f6aef] hover:bg-blue-700 dark:hover:bg-blue-500 text-white rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                                                Скопировать
+                                            <button type="submit" disabled={visibleSocials.length < 2 || selectedCopyRubrics.length === 0} className="px-5 py-3 font-semibold text-[15px] bg-blue-600 dark:bg-[#2f6aef] hover:bg-blue-700 dark:hover:bg-blue-500 text-white rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md">
+                                                Скопировать ({selectedCopyRubrics.length})
                                             </button>
                                         </div>
                                     </form>
