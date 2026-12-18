@@ -231,7 +231,7 @@
 
 <body class="antialiased">
 
-<nav id="main-nav" class="fixed top-0 left-0 z-[1000] w-full pr-[6px] bg-white/80 dark:bg-[#09090b]/80 backdrop-blur-xl border-b border-gray-200 dark:border-[#27272a] transition-colors duration-300">
+<nav id="main-nav" class="sticky top-0 z-[1000] w-full bg-white/80 dark:bg-[#09090b]/80 backdrop-blur-xl border-b border-gray-200 dark:border-[#27272a] transition-colors duration-300">
     <div class="max-w-[1800px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         
         <!-- Логотип -->
@@ -295,163 +295,156 @@
     </div>
 </div>
 
-<div id="dashboard-screen" class="hidden h-full flex-col w-full relative overflow-x-hidden">
+<div id="dashboard-screen" class="hidden flex-col w-full min-h-[calc(100dvh-64px)]">
+    <div class="max-w-[1800px] w-full mx-auto p-3 sm:p-6 flex flex-col gap-5 pb-16">
 
-    <header class="glass-header fixed left-0 w-full z-40 px-6 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 transition-transform duration-300 border-b border-gray-200 dark:border-[#27272a]" id="dynamic-header" style="top: 64px;">
-        <div>
-            <h1 class="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-                SMM Аналитика: <span id="current-month-label" class="text-blue-600 dark:text-blue-500">...</span>
-            </h1>
-            <div class="flex items-center gap-2 mt-1">
-                <div id="sync-status" class="text-xs font-bold text-gray-400 dark:text-gray-500">Ожидание Firebase...</div>
-                <div id="actual-date-badge" class="hidden text-[10px] font-bold bg-gray-100 dark:bg-[#222] text-gray-600 dark:text-gray-300 px-2 py-0.5 rounded-md border border-gray-200 dark:border-gray-700 transition-all"></div>
-            </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-            <div class="bg-gray-100/80 dark:bg-[#18181b]/80 p-1 rounded-xl flex text-sm font-semibold w-full sm:w-auto overflow-x-auto border border-gray-200/50 dark:border-[#27272a]/50">
-                <button id="tab-current" onclick="switchTab('current')" class="px-4 py-2 bg-white dark:bg-[#27272a] text-gray-900 dark:text-white shadow-sm rounded-lg flex-1 sm:flex-none whitespace-nowrap transition-all min-w-[120px]">Текущий месяц</button>
-                <button id="tab-global" onclick="switchTab('global')" class="px-4 py-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white rounded-lg flex-1 sm:flex-none whitespace-nowrap transition-all min-w-[140px]">Общая динамика</button>
-            </div>
-        </div>
-    </header>
-
-    <main class="scroll-area w-full" id="view-current">
-        <div class="max-w-[1800px] mx-auto p-4 sm:p-6 overflow-x-hidden">
-
-            <div class="flex flex-col sm:flex-row gap-4 mb-6 bg-white dark:bg-carbon p-4 rounded-2xl border border-gray-200 dark:border-[#27272a] shadow-sm dark:shadow-none min-w-0">
-                <div class="flex gap-4 flex-1 min-w-0">
-                    <div class="w-full sm:w-auto min-w-0">
-                        <span class="filter-label">Период анализа</span>
-                        <input type="text" id="current-date-range" class="filter-input w-full sm:w-64" placeholder="Выберите диапазон дат...">
-                    </div>
+        <!-- ЕДИНАЯ BENTO-ШАПКА -->
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center bg-white dark:bg-carbon p-4 sm:px-6 sm:py-4 rounded-bento border border-gray-200 dark:border-[#27272a] gap-4 shadow-sm dark:shadow-none">
+            <div class="flex flex-col gap-1">
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white flex flex-wrap items-center gap-2">
+                    <i class="fas fa-chart-bar text-blue-600"></i>
+                    <span>SMM Аналитика:</span>
+                    <span id="current-month-label" class="text-blue-600 dark:text-blue-400">...</span>
+                </h1>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="sync-status" class="text-xs font-bold text-gray-400 dark:text-gray-500">Ожидание Firebase...</div>
+                    <div id="actual-date-badge" class="hidden text-[11px] font-semibold bg-gray-100 dark:bg-[#222225] text-gray-600 dark:text-gray-300 px-2.5 py-0.5 rounded-md border border-gray-200 dark:border-[#3f3f46]"></div>
                 </div>
+            </div>
 
-                <div class="min-w-0">
+            <div class="bg-gray-100/80 dark:bg-[#111113] p-1 rounded-xl flex text-sm font-semibold w-full lg:w-auto border border-gray-200/70 dark:border-[#27272a]">
+                <button id="tab-current" onclick="switchTab('current')" class="px-4 py-2 bg-white dark:bg-[#27272a] text-gray-900 dark:text-white shadow-sm rounded-lg flex-1 lg:flex-none whitespace-nowrap transition-all">Текущий месяц</button>
+                <button id="tab-global" onclick="switchTab('global')" class="px-4 py-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white rounded-lg flex-1 lg:flex-none whitespace-nowrap transition-all">Общая динамика</button>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА 1: ТЕКУЩИЙ МЕСЯЦ (BENTO-СВОДКА + ГЛАВНАЯ СЦЕНА) -->
+        <main id="view-current" class="flex flex-col gap-5">
+
+            <!-- Фильтры -->
+            <div class="flex flex-col sm:flex-row gap-4 bg-white dark:bg-carbon p-4 rounded-2xl border border-gray-200 dark:border-[#27272a] shadow-sm dark:shadow-none">
+                <div class="w-full sm:w-auto min-w-0">
+                    <span class="filter-label">Период анализа</span>
+                    <input type="text" id="current-date-range" class="filter-input w-full sm:w-64" placeholder="Выберите диапазон дат...">
+                </div>
+                <div class="w-full sm:w-auto min-w-0">
                     <span class="filter-label">SMM канал</span>
-                    <select id="current-channel" class="filter-input w-full sm:w-auto min-w-[180px]">
+                    <select id="current-channel" class="filter-input w-full sm:w-auto min-w-[200px]">
                         <option value="all">Все каналы</option>
                     </select>
                 </div>
             </div>
 
-            <div id="error-container" class="hidden mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-400 p-4 rounded-xl text-sm font-medium min-w-0"></div>
+            <div id="error-container" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-400 p-4 rounded-xl text-sm font-medium"></div>
 
-            <div class="flex flex-col gap-6">
+            <!-- Верхний ряд: кликабельные KPI-карточки -->
+            <div id="kpi-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <button type="button" data-metric="reach" onclick="selectCurrentMetric('reach')" class="kpi-card active flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2 w-full">
+                        <span class="metric-title flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-violet-500 shrink-0"></span>Охват / просмотры
+                        </span>
+                    </div>
+                    <div class="metric-value mt-2.5" id="val-reach">0</div>
+                    <div class="w-full" id="diff-reach"></div>
+                </button>
 
-                <!-- ФИКС min-w-0 ДОБАВЛЕН КО ВСЕМ FLEX-КОНТЕЙНЕРАМ ВНУТРИ КАРТОЧЕК -->
-                <div class="bento-card flex flex-col lg:flex-row gap-6 p-6">
-                    <div class="flex-1 min-w-0 flex flex-col">
-                        <span class="metric-title">Суммарный охват / показы / просмотры</span>
-                        <div class="metric-value mt-1" id="val-reach">0</div>
-                        <div class="mt-auto w-full" id="diff-reach"></div>
+                <button type="button" data-metric="leads" onclick="selectCurrentMetric('leads')" class="kpi-card flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2 w-full">
+                        <span class="metric-title flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>Всего лидов
+                        </span>
                     </div>
-                    <div class="flex-1 relative min-h-[190px] min-w-0 lg:border-l lg:border-r border-gray-100 dark:border-[#27272a] lg:px-4">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3 block">Доли каналов</span>
-                        <div id="pie-reach" class="channel-share-list"></div>
-                    </div>
-                    <div class="flex-[2] relative min-h-[190px] min-w-0">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2 block">Динамика по дням</span>
-                        <div class="w-full h-[165px] relative">
-                            <canvas id="line-reach"></canvas>
-                        </div>
-                    </div>
-                </div>
+                    <div class="metric-value text-blue-600 dark:text-blue-400 mt-2.5" id="val-leads">0</div>
+                    <div class="w-full" id="diff-leads"></div>
+                </button>
 
-                <div class="bento-card flex flex-col lg:flex-row gap-6 p-6">
-                    <div class="flex-1 min-w-0 flex flex-col">
-                        <span class="metric-title flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-500 block"></span>Всего лидов</span>
-                        <div class="metric-value text-blue-600 dark:text-blue-500 mt-1" id="val-leads">0</div>
-                        <div class="mt-auto w-full" id="diff-leads"></div>
+                <button type="button" data-metric="subs" onclick="selectCurrentMetric('subs')" class="kpi-card flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2 w-full">
+                        <span class="metric-title flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>Подписчики
+                        </span>
                     </div>
-                    <div class="flex-1 relative min-h-[190px] min-w-0 lg:border-l lg:border-r border-gray-100 dark:border-[#27272a] lg:px-4">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3 block">Доли каналов</span>
-                        <div id="pie-leads" class="channel-share-list"></div>
-                    </div>
-                    <div class="flex-[2] relative min-h-[190px] min-w-0">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2 block">Динамика по дням</span>
-                        <div class="w-full h-[165px] relative">
-                            <canvas id="line-leads"></canvas>
-                        </div>
-                    </div>
-                </div>
+                    <div class="metric-value mt-2.5" id="val-subs">0</div>
+                    <div class="w-full" id="diff-subs"></div>
+                </button>
 
-                <div class="bento-card flex flex-col lg:flex-row gap-6 p-6">
-                    <div class="flex-1 min-w-0 flex flex-col">
-                        <span class="metric-title flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500 block"></span>Приток подписчиков</span>
-                        <div class="metric-value mt-1" id="val-subs">0</div>
-                        <div class="mt-auto w-full" id="diff-subs"></div>
+                <button type="button" data-metric="err" onclick="selectCurrentMetric('err')" class="kpi-card flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2 w-full">
+                        <span class="metric-title flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>Средний ERR
+                        </span>
                     </div>
-                    <div class="flex-1 relative min-h-[190px] min-w-0 lg:border-l lg:border-r border-gray-100 dark:border-[#27272a] lg:px-4">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3 block">Доли каналов</span>
-                        <div id="pie-subs" class="channel-share-list"></div>
-                    </div>
-                    <div class="flex-[2] relative min-h-[190px] min-w-0">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2 block">Динамика по дням</span>
-                        <div class="w-full h-[165px] relative">
-                            <canvas id="line-subs"></canvas>
-                        </div>
-                    </div>
-                </div>
+                    <div class="metric-value text-gray-700 dark:text-gray-200 mt-2.5" id="val-err">0%</div>
+                    <div class="w-full" id="diff-err"></div>
+                </button>
 
-                <div class="bento-card flex flex-col lg:flex-row gap-6 p-6">
-                    <div class="flex-1 min-w-0 flex flex-col">
-                        <span class="metric-title">Средний ERR</span>
-                        <div class="metric-value text-gray-700 dark:text-gray-300 mt-1" id="val-err">0%</div>
-                        <div class="mt-auto w-full" id="diff-err"></div>
+                <!-- Динамическая 5-я карточка: Instagram / VK -->
+                <button type="button" id="card-profile-visits" data-metric="visits" onclick="selectCurrentMetric('visits')" class="kpi-card hidden flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2 w-full">
+                        <span class="metric-title flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span>Посещения профиля
+                        </span>
                     </div>
-                    <div class="flex-1 relative min-h-[190px] min-w-0 lg:border-l lg:border-r border-gray-100 dark:border-[#27272a] lg:px-4">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3 block">ERR по каналам</span>
-                        <div id="pie-err" class="channel-share-list"></div>
-                    </div>
-                    <div class="flex-[2] relative min-h-[190px] min-w-0">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2 block">Динамика по дням</span>
-                        <div class="w-full h-[165px] relative">
-                            <canvas id="line-err"></canvas>
-                        </div>
-                    </div>
-                </div>
+                    <div class="metric-value text-purple-600 dark:text-purple-400 mt-2.5" id="val-visits">0</div>
+                    <div class="w-full" id="diff-visits"></div>
+                </button>
 
-                <div id="card-profile-visits" class="bento-card hidden flex-col lg:flex-row gap-6 p-6">
-                    <div class="flex-1 min-w-0 flex flex-col">
-                        <span class="metric-title flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-purple-500 block"></span>Посещения профиля</span>
-                        <div class="metric-value text-purple-600 dark:text-purple-400 mt-1" id="val-visits">0</div>
-                        <div class="mt-auto w-full" id="diff-visits"></div>
+                <!-- Динамическая 5-я карточка: Дзен -->
+                <button type="button" id="card-dzen-metrics" data-metric="dzenReads" onclick="selectCurrentMetric('dzenReads')" class="kpi-card hidden flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2 w-full">
+                        <span class="metric-title flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>% дочитываний
+                        </span>
                     </div>
-                    <div class="flex-[3] relative min-h-[190px] min-w-0">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2 block">Динамика по дням</span>
-                        <div class="w-full h-[165px] relative">
-                            <canvas id="line-visits"></canvas>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="card-dzen-metrics" class="bento-card hidden flex-col lg:flex-row gap-6 p-6">
-                    <div class="flex-1 min-w-0 flex flex-col">
-                        <span class="metric-title flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-orange-500 block"></span>Средний % дочитываний</span>
-                        <div class="metric-value text-orange-600 dark:text-orange-500 mt-1" id="val-dzen-reads">0%</div>
-                        <div class="mt-auto w-full" id="diff-dzen-reads"></div>
-                    </div>
-                    <div class="flex-[3] relative min-h-[190px] min-w-0">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2 block">Динамика по дням</span>
-                        <div class="w-full h-[165px] relative">
-                            <canvas id="line-dzen-reads"></canvas>
-                        </div>
-                    </div>
-                </div>
-
+                    <div class="metric-value text-orange-600 dark:text-orange-400 mt-2.5" id="val-dzen-reads">0%</div>
+                    <div class="w-full" id="diff-dzen-reads"></div>
+                </button>
             </div>
-        </div>
-    </main>
 
-    <main class="scroll-area hidden w-full" id="view-global">
-        <div class="max-w-[1800px] mx-auto p-4 sm:p-6 overflow-x-hidden">
-            
-            <div class="flex flex-col sm:flex-row gap-4 mb-6 bg-white dark:bg-carbon p-4 rounded-2xl border border-gray-200 dark:border-[#27272a] shadow-sm dark:shadow-none min-w-0">
+            <!-- Главная сцена: крупный график + разбивка по каналам -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div id="stage-chart-card" class="bento-card lg:col-span-8 p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span id="stage-dot" class="w-2.5 h-2.5 rounded-full bg-violet-500 shrink-0"></span>
+                            <div class="min-w-0">
+                                <h2 id="stage-title" class="text-base sm:text-lg font-bold text-gray-900 dark:text-white truncate">Суммарный охват / показы / просмотры</h2>
+                                <p id="stage-subtitle" class="text-xs text-gray-500 dark:text-gray-400"></p>
+                            </div>
+                        </div>
+                        <div id="stage-compare-meta" class="text-xs font-medium text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-[#111113] border border-gray-200 dark:border-[#27272a] px-3 py-1.5 rounded-xl shrink-0"></div>
+                    </div>
+                    <div class="w-full h-[270px] sm:h-[340px] relative">
+                        <canvas id="stage-line-chart"></canvas>
+                    </div>
+                </div>
+
+                <div id="stage-breakdown-card" class="bento-card lg:col-span-4 p-5 sm:p-6">
+                    <div class="flex items-center justify-between gap-2 mb-5">
+                        <h3 id="stage-breakdown-title" class="text-sm font-bold uppercase tracking-wider text-gray-700 dark:text-gray-200">Доли каналов</h3>
+                        <span class="text-[11px] font-medium text-gray-400 dark:text-gray-500">За период</span>
+                    </div>
+                    <div id="stage-breakdown-list" class="channel-share-list overflow-y-auto max-h-[340px] pr-1"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ВКЛАДКА 2: ОБЩАЯ ДИНАМИКА -->
+        <main id="view-global" class="hidden flex-col gap-5">
+
+            <!-- Фильтры + Селектор года -->
+            <div class="flex flex-col sm:flex-row flex-wrap gap-4 bg-white dark:bg-carbon p-4 rounded-2xl border border-gray-200 dark:border-[#27272a] shadow-sm dark:shadow-none">
                 <div class="w-full sm:w-auto min-w-0">
                     <span class="filter-label">SMM канал</span>
                     <select id="global-channel" class="filter-input w-full sm:w-auto min-w-[180px]">
                         <option value="all">Все каналы</option>
+                    </select>
+                </div>
+                <div class="w-full sm:w-auto min-w-0">
+                    <span class="filter-label">Год</span>
+                    <select id="global-year" class="filter-input w-full sm:w-auto min-w-[140px]">
+                        <option value="all">Все годы</option>
                     </select>
                 </div>
                 <div class="w-full sm:w-auto min-w-0">
@@ -464,15 +457,15 @@
                 </div>
             </div>
 
-            <!-- ФИКС min-w-0 ДОБАВЛЕН КО ВСЕМ КАРТОЧКАМ ВНУТРИ GRID-СЕТОК -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <!-- Сводка по выбранному году / всем годам -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white dark:bg-carbon p-5 rounded-2xl border border-gray-200 dark:border-[#27272a] shadow-sm dark:shadow-none flex flex-col justify-center min-w-0">
                     <span class="metric-title text-[10px] truncate">Суммарный охват</span>
                     <span class="metric-value text-xl sm:text-2xl mt-1 truncate" id="global-tot-reach">0</span>
                 </div>
                 <div class="bg-white dark:bg-carbon p-5 rounded-2xl border border-gray-200 dark:border-[#27272a] shadow-sm dark:shadow-none flex flex-col justify-center min-w-0">
                     <span class="metric-title text-[10px] flex items-center gap-2 truncate"><span class="w-2 h-2 rounded-full bg-blue-500 block shrink-0"></span>Всего лидов</span>
-                    <span class="metric-value text-xl sm:text-2xl text-blue-600 dark:text-blue-500 mt-1 truncate" id="global-tot-leads">0</span>
+                    <span class="metric-value text-xl sm:text-2xl text-blue-600 dark:text-blue-400 mt-1 truncate" id="global-tot-leads">0</span>
                 </div>
                 <div class="bg-white dark:bg-carbon p-5 rounded-2xl border border-gray-200 dark:border-[#27272a] shadow-sm dark:shadow-none flex flex-col justify-center min-w-0">
                     <span class="metric-title text-[10px] flex items-center gap-2 truncate"><span class="w-2 h-2 rounded-full bg-emerald-500 block shrink-0"></span>Подписчики</span>
@@ -480,54 +473,68 @@
                 </div>
                 <div class="bg-white dark:bg-carbon p-5 rounded-2xl border border-gray-200 dark:border-[#27272a] shadow-sm dark:shadow-none flex flex-col justify-center min-w-0">
                     <span class="metric-title text-[10px] truncate">Средний ERR</span>
-                    <span class="metric-value text-xl sm:text-2xl text-gray-700 dark:text-gray-300 mt-1 truncate" id="global-tot-err">0%</span>
+                    <span class="metric-value text-xl sm:text-2xl text-gray-700 dark:text-gray-200 mt-1 truncate" id="global-tot-err">0%</span>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                <div class="bento-card h-[320px] min-w-0">
+            <!-- Кольцевые диаграммы -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="bento-card h-[300px] min-w-0">
                     <span class="metric-title mb-2 text-center">Распределение: Охват</span>
                     <div class="relative w-full h-full min-w-0"><canvas id="global-pie-reach"></canvas></div>
                 </div>
-                <div class="bento-card h-[320px] min-w-0">
+                <div class="bento-card h-[300px] min-w-0">
                     <span class="metric-title mb-2 text-center">Распределение: Лиды</span>
                     <div class="relative w-full h-full min-w-0"><canvas id="global-pie-leads"></canvas></div>
                 </div>
-                <div class="bento-card h-[320px] min-w-0">
+                <div class="bento-card h-[300px] min-w-0">
                     <span class="metric-title mb-2 text-center">Распределение: Подписчики</span>
                     <div class="relative w-full h-full min-w-0"><canvas id="global-pie-subs"></canvas></div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bento-card h-[360px] min-w-0">
+            <!-- Столбчатые графики (адаптивная сетка + горизонтальный скролл на узких экранах) -->
+            <div id="global-charts-grid" class="grid grid-cols-1 gap-5">
+                <div class="bento-card min-w-0">
                     <span class="metric-title mb-4">Охват / показы / просмотры</span>
-                    <div class="relative w-full h-full min-w-0"><canvas id="global-reach"></canvas></div>
+                    <div class="w-full overflow-x-auto pb-1">
+                        <div class="global-chart-inner relative w-full h-[300px]"><canvas id="global-reach"></canvas></div>
+                    </div>
                 </div>
-                <div class="bento-card h-[360px] min-w-0">
+                <div class="bento-card min-w-0">
                     <span class="metric-title mb-4">Лиды</span>
-                    <div class="relative w-full h-full min-w-0"><canvas id="global-leads"></canvas></div>
+                    <div class="w-full overflow-x-auto pb-1">
+                        <div class="global-chart-inner relative w-full h-[300px]"><canvas id="global-leads"></canvas></div>
+                    </div>
                 </div>
-                <div class="bento-card h-[360px] min-w-0">
+                <div class="bento-card min-w-0">
                     <span class="metric-title mb-4">Приток подписчиков</span>
-                    <div class="relative w-full h-full min-w-0"><canvas id="global-subs"></canvas></div>
+                    <div class="w-full overflow-x-auto pb-1">
+                        <div class="global-chart-inner relative w-full h-[300px]"><canvas id="global-subs"></canvas></div>
+                    </div>
                 </div>
-                <div class="bento-card h-[360px] min-w-0">
+                <div class="bento-card min-w-0">
                     <span class="metric-title mb-4">ERR</span>
-                    <div class="relative w-full h-full min-w-0"><canvas id="global-err"></canvas></div>
+                    <div class="w-full overflow-x-auto pb-1">
+                        <div class="global-chart-inner relative w-full h-[300px]"><canvas id="global-err"></canvas></div>
+                    </div>
                 </div>
-                <div id="global-card-profile-visits" class="bento-card h-[360px] hidden min-w-0">
+                <div id="global-card-profile-visits" class="bento-card hidden min-w-0">
                     <span class="metric-title mb-4 text-purple-600 dark:text-purple-400">Посещения профиля</span>
-                    <div class="relative w-full h-full min-w-0"><canvas id="global-visits"></canvas></div>
+                    <div class="w-full overflow-x-auto pb-1">
+                        <div class="global-chart-inner relative w-full h-[300px]"><canvas id="global-visits"></canvas></div>
+                    </div>
                 </div>
-                <div id="global-card-dzen-metrics" class="bento-card h-[360px] hidden min-w-0">
-                    <span class="metric-title mb-4 text-orange-600 dark:text-orange-500">Средний % дочитываний</span>
-                    <div class="relative w-full h-full min-w-0"><canvas id="global-dzen-reads"></canvas></div>
+                <div id="global-card-dzen-metrics" class="bento-card hidden min-w-0">
+                    <span class="metric-title mb-4 text-orange-600 dark:text-orange-400">Средний % дочитываний</span>
+                    <div class="w-full overflow-x-auto pb-1">
+                        <div class="global-chart-inner relative w-full h-[300px]"><canvas id="global-dzen-reads"></canvas></div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </main>
+        </main>
 
+    </div>
 </div>
 
     <script type="module">
@@ -550,10 +557,13 @@
         const auth = getAuth(app);
         const provider = new GoogleAuthProvider();
 
-        let inputState = {};
+      let inputState = {};
         let monthsData = [];
         let datePicker = null;
         let currentTab = 'current';
+        let activeCurrentMetric = 'reach';
+        let latestCurrentPayload = null;
+        let globalYearInitialized = false;
 
         const smmCharts = {};
         const NF = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
@@ -562,6 +572,20 @@
             "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
             "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
         ];
+
+        const ruMonthsShort = [
+            "Янв", "Фев", "Мар", "Апр", "Май", "Июн",
+            "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"
+        ];
+
+        const METRIC_META = {
+            reach: { title: 'Суммарный охват / показы / просмотры', breakdownTitle: 'Доли каналов · Охват', color: '#8b5cf6', isPercent: false, hasBreakdown: true },
+            leads: { title: 'Всего лидов', breakdownTitle: 'Доли каналов · Лиды', color: '#3b82f6', isPercent: false, hasBreakdown: true },
+            subs: { title: 'Приток подписчиков', breakdownTitle: 'Доли каналов · Подписчики', color: '#10b981', isPercent: false, hasBreakdown: true },
+            err: { title: 'Средний ERR', breakdownTitle: 'ERR по каналам', color: '#64748b', isPercent: true, hasBreakdown: true },
+            visits: { title: 'Посещения профиля', breakdownTitle: '', color: '#a855f7', isPercent: false, hasBreakdown: false },
+            dzenReads: { title: 'Средний % дочитываний', breakdownTitle: '', color: '#f97316', isPercent: true, hasBreakdown: false }
+        };
 
         // --- ЛОГИКА ТЕМНОЙ ТЕМЫ ---
         let isDark = localStorage.getItem('theme') !== 'light';
@@ -611,7 +635,7 @@
         });
         // -------------------------
 
-        window.switchTab = function(tabName) {
+window.switchTab = function(tabName) {
             currentTab = tabName;
 
             const viewCurrent = document.getElementById('view-current');
@@ -619,28 +643,33 @@
             const btnCurrent = document.getElementById('tab-current');
             const btnGlobal = document.getElementById('tab-global');
 
-            const activeClass = "px-4 py-2 bg-white dark:bg-[#27272a] text-gray-900 dark:text-white shadow-sm rounded-lg flex-1 sm:flex-none whitespace-nowrap transition-all min-w-[120px]";
-            const inactiveClass = "px-4 py-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white rounded-lg flex-1 sm:flex-none whitespace-nowrap transition-all min-w-[140px]";
-
-            const subHeader = document.getElementById('dynamic-header');
-            if (subHeader) subHeader.style.transform = 'translateY(0)';
-            lastScrollY = 0;
+            const activeClass = "px-4 py-2 bg-white dark:bg-[#27272a] text-gray-900 dark:text-white shadow-sm rounded-lg flex-1 lg:flex-none whitespace-nowrap transition-all";
+            const inactiveClass = "px-4 py-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white rounded-lg flex-1 lg:flex-none whitespace-nowrap transition-all";
 
             if (tabName === 'current') {
                 viewCurrent.classList.remove('hidden');
+                viewCurrent.classList.add('flex');
                 viewGlobal.classList.add('hidden');
+                viewGlobal.classList.remove('flex');
                 btnCurrent.className = activeClass;
                 btnGlobal.className = inactiveClass;
                 processCurrentMonthData();
             } else {
                 viewCurrent.classList.add('hidden');
+                viewCurrent.classList.remove('flex');
                 viewGlobal.classList.remove('hidden');
+                viewGlobal.classList.add('flex');
                 btnCurrent.className = inactiveClass;
                 btnGlobal.className = activeClass;
                 renderGlobalData();
             }
         };
 
+        window.selectCurrentMetric = function(metricKey) {
+            if (!METRIC_META[metricKey]) return;
+            activeCurrentMetric = metricKey;
+            renderMainStage();
+        };
 // --- СИНХРОНИЗАЦИЯ СЛАГОВ И КАНАЛОВ С НОВЫМ ДАШБОРДОМ ---
         function slugifyLegacy(text) {
             return btoa(encodeURIComponent(text)).replace(/[^a-zA-Z0-9]/g, '').substring(0, 10);
@@ -698,6 +727,54 @@
 
         function formatNum(num) { return NF.format(Math.round(Number(num) || 0)); }
         function formatPerc(num) { return `${(Number(num) || 0).toFixed(2)}%`; }
+
+        function formatCompactNum(num) {
+            const n = Number(num) || 0;
+            const abs = Math.abs(n);
+            if (abs >= 1_000_000) return (n / 1_000_000).toFixed(abs >= 10_000_000 ? 0 : 1).replace(/\.0$/, '') + 'М';
+            if (abs >= 1_000) return (n / 1_000).toFixed(abs >= 100_000 ? 0 : 1).replace(/\.0$/, '') + 'К';
+            return formatNum(n);
+        }
+
+        function getAvailableYears() {
+            const years = new Set();
+            monthsData.forEach(m => {
+                if (!m || m._deleted) return;
+                const { year, monthIndex } = getMonthYear(m);
+                if (Number.isFinite(year) && monthIndex >= 0) years.add(year);
+            });
+            return Array.from(years).sort((a, b) => b - a);
+        }
+
+        function updateYearDropdown() {
+            const yearEl = document.getElementById('global-year');
+            if (!yearEl) return;
+
+            const years = getAvailableYears();
+            const previous = yearEl.value;
+            yearEl.innerHTML = '<option value="all">Все годы</option>';
+
+            years.forEach(y => {
+                const opt = document.createElement('option');
+                opt.value = String(y);
+                opt.innerText = `${y} год`;
+                yearEl.appendChild(opt);
+            });
+
+            if (!globalYearInitialized) {
+                const currentYearStr = String(new Date().getFullYear());
+                if (years.map(String).includes(currentYearStr)) {
+                    yearEl.value = currentYearStr;
+                } else if (years.length > 0) {
+                    yearEl.value = String(years[0]);
+                } else {
+                    yearEl.value = 'all';
+                }
+                globalYearInitialized = true;
+            } else {
+                yearEl.value = [...yearEl.options].some(o => o.value === previous) ? previous : 'all';
+            }
+        }
         function dateOnly(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
         function todayOnly() { return dateOnly(new Date()); }
         function daysBetweenInclusive(start, end) { return Math.max(1, Math.round((dateOnly(end) - dateOnly(start)) / 86400000) + 1); }
@@ -1061,41 +1138,42 @@
             return merged;
         }
 
-        function getCompareBadge(currentTotal, prevTotal, currentDays, prevDays, isPercent = false, compareLabel = '') {
+function getCompareBadge(currentTotal, prevTotal, currentDays, prevDays, isPercent = false, compareLabel = '') {
+            const curDaily = currentTotal / Math.max(1, currentDays);
+
             if (!prevTotal || isNaN(prevTotal)) {
                 return `
-                    <div class="mt-3 flex flex-col items-start w-full bg-gray-50 dark:bg-[#111113] rounded-lg p-2 border border-gray-200 dark:border-[#27272a]">
-                        <div class="bg-gray-100 text-gray-600 dark:bg-[#222] dark:text-gray-300 rounded-[.65rem] px-[.55rem] py-[.28rem] text-[.72rem] flex flex-col gap-1 items-start w-full border-none px-2 py-1">
-                            <span class="font-bold">Нет данных для сравнения</span>
-                            ${compareLabel ? `<span class="text-[10px] font-medium opacity-80">Сравнение: ${compareLabel}</span>` : ''}
-                        </div>
+                    <div class="mt-3 pt-2.5 border-t border-gray-100 dark:border-[#27272a] flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-400 dark:text-gray-500">
+                        <span class="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-[#27272a] font-semibold">Нет базы</span>
+                        ${!isPercent ? `<span class="font-medium">${formatNum(curDaily)} / день</span>` : ''}
                     </div>
                 `;
             }
 
-            const curMetric = isPercent ? currentTotal : currentTotal / Math.max(1, currentDays);
+            const curMetric = isPercent ? currentTotal : curDaily;
             const prevMetric = isPercent ? prevTotal : prevTotal / Math.max(1, prevDays);
-
             const diff = ((curMetric - prevMetric) / prevMetric) * 100;
             const good = diff >= 0;
-            
-            const colorClass = good 
-                ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' 
-                : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
-                
-            const trendText = good ? '👍 Темп выше' : '💩 Темп ниже';
-            const diffAbs = Math.abs(diff).toFixed(1);
 
-            const prevText = isPercent ? formatPerc(prevTotal) : `${formatNum(prevMetric)} / день`;
-            const curText = isPercent ? '' : `<span class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1 border-b border-gray-200 dark:border-[#27272a] pb-1 w-full uppercase tracking-wide">В среднем: <span class="text-gray-800 dark:text-gray-200">${formatNum(curMetric)}</span> в день</span>`;
+            const pillClass = good
+                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                : 'bg-red-500/10 text-red-600 dark:text-red-400';
+
+            const arrow = good ? '↗' : '↘';
+            const sign = good ? '+' : '-';
+            const diffAbs = Math.abs(diff).toFixed(1);
+            const prevText = isPercent ? formatPerc(prevTotal) : `${formatNum(prevMetric)}/д`;
 
             return `
-                <div class="mt-3 flex flex-col items-start w-full bg-gray-50 dark:bg-[#111113] rounded-lg p-2 border border-gray-200 dark:border-[#27272a]">
-                    ${curText}
-                    <div class="${colorClass} rounded-[.65rem] px-[.55rem] py-[.28rem] text-[.72rem] flex flex-col gap-1 items-start w-full border-none px-2 py-1 mt-1">
-                        <span class="font-bold">${trendText} на ${diffAbs}%</span>
-                        <span class="text-[10px] font-medium opacity-80">Сравнение: ${compareLabel || 'аналогичный период'}</span>
-                        <span class="text-[10px] font-medium opacity-80">Прошлый период: ${prevText}</span>
+                <div class="mt-3 pt-2.5 border-t border-gray-100 dark:border-[#27272a] flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="${pillClass} inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold">
+                            ${arrow} ${sign}${diffAbs}%
+                        </span>
+                        ${!isPercent ? `<span class="text-[11px] font-semibold text-gray-600 dark:text-gray-300 truncate">${formatNum(curDaily)} / д</span>` : ''}
+                    </div>
+                    <div class="text-[10px] text-gray-400 dark:text-gray-500 truncate" title="Сравнение с ${compareLabel}: ${prevText}">
+                        к ${compareLabel || 'прошл. периоду'} · ${prevText}
                     </div>
                 </div>
             `;
@@ -1201,7 +1279,7 @@
             });
         }
         
-        function renderLine(id, labels, timelineArray, color, isPercent = false) {
+function renderLine(id, labels, timelineArray, color, isPercent = false) {
             const canvas = document.getElementById(id);
             if (!canvas) return;
             if (smmCharts[id]) smmCharts[id].destroy();
@@ -1210,17 +1288,54 @@
 
             smmCharts[id] = new Chart(canvas, {
                 type: 'line',
-                data: { labels, datasets: [{ data: timelineArray, borderColor: color, backgroundColor: color + '1a', borderWidth: 2, tension: 0.4, fill: true, pointRadius: 2, pointHoverRadius: 5 }] },
+                data: {
+                    labels,
+                    datasets: [{
+                        data: timelineArray,
+                        borderColor: color,
+                        backgroundColor: color + '1a',
+                        borderWidth: 2.5,
+                        tension: 0.35,
+                        fill: true,
+                        pointRadius: labels.length > 20 ? 2 : 3,
+                        pointHoverRadius: 6
+                    }]
+                },
                 plugins: window.ChartDataLabels ? [ChartDataLabels] : [],
                 options: {
-                    responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, datalabels: { display: false } },
-                    scales: { 
-                        x: { display: false }, 
-                        y: { 
-                            border: { display: false }, 
-                            grid: { borderDash: [4, 4], color: chartColors.grid }, 
-                            ticks: { color: chartColors.text, callback: v => isPercent ? v + '%' : v } 
-                        } 
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => isPercent ? formatPerc(ctx.parsed.y) : formatNum(ctx.parsed.y)
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: {
+                                color: chartColors.text,
+                                autoSkip: true,
+                                maxTicksLimit: 8,
+                                maxRotation: 0,
+                                font: { size: 11 }
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            border: { display: false },
+                            grid: { borderDash: [4, 4], color: chartColors.grid },
+                            ticks: {
+                                color: chartColors.text,
+                                font: { size: 11 },
+                                callback: v => isPercent ? v + '%' : formatCompactNum(v)
+                            }
+                        }
                     },
                     interaction: { mode: 'index', intersect: false }
                 }
@@ -1235,47 +1350,148 @@
             const chartColors = getChartColors();
             const totals = values.map((v, i) => v + (forecastValues[i] || 0));
             const maxValue = totals.length > 0 ? Math.max(...totals) : 0;
-            const topMargin = maxValue * 1.20;
+            const topMargin = maxValue > 0 ? maxValue * 1.22 : undefined;
 
             smmCharts[id] = new Chart(canvas, {
                 type: 'bar',
                 data: {
                     labels,
                     datasets: [
-                        { label: 'Факт', data: values, backgroundColor: color, borderRadius: (ctx) => (forecastValues[ctx.dataIndex] > 0 ? { topLeft: 0, topRight: 0, bottomLeft: 10, bottomRight: 10 } : 10) },
-                        { label: 'Прогноз', data: forecastValues, backgroundColor: isDark ? '#3f3f46' : '#e2e8f0', borderRadius: { topLeft: 10, topRight: 10, bottomLeft: 0, bottomRight: 0 }, borderSkipped: 'bottom' }
+                        {
+                            label: 'Факт',
+                            data: values,
+                            backgroundColor: color,
+                            categoryPercentage: 0.72,
+                            barPercentage: 0.78,
+                            maxBarThickness: 40,
+                            borderRadius: (ctx) => (forecastValues[ctx.dataIndex] > 0 ? { topLeft: 0, topRight: 0, bottomLeft: 8, bottomRight: 8 } : 8)
+                        },
+                        {
+                            label: 'Прогноз',
+                            data: forecastValues,
+                            backgroundColor: isDark ? '#3f3f46' : '#e2e8f0',
+                            categoryPercentage: 0.72,
+                            barPercentage: 0.78,
+                            maxBarThickness: 40,
+                            borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 0, bottomRight: 0 },
+                            borderSkipped: 'bottom'
+                        }
                     ]
                 },
                 plugins: window.ChartDataLabels ? [ChartDataLabels] : [],
                 options: {
-                    responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, layout: { padding: { top: 20, right: 10, left: 10, bottom: 20 } },
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    layout: { padding: { top: 24, right: 8, left: 4, bottom: 4 } },
                     plugins: {
                         legend: { display: false },
-                        datalabels: { color: chartColors.datalabels, anchor: 'end', align: 'top', offset: 6, font: { weight: 'bold', size: 11 }, formatter: (value, context) => {
-                            const dataIdx = context.dataIndex;
-                            const hasForecast = forecastValues[dataIdx] > 0;
-                            if (context.datasetIndex === 0 && hasForecast) return null;
-                            const total = values[dataIdx] + forecastValues[dataIdx];
-                            if (total === 0) return '';
-                            return isPercent ? total.toFixed(1) + '%' : formatNum(total);
-                        }}
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed.y || 0;
+                                    if (ctx.datasetIndex === 1 && val === 0) return null;
+                                    return `${ctx.dataset.label}: ${isPercent ? formatPerc(val) : formatNum(val)}`;
+                                }
+                            }
+                        },
+                        datalabels: {
+                            display: 'auto',
+                            color: chartColors.datalabels,
+                            anchor: 'end',
+                            align: 'top',
+                            offset: 4,
+                            font: { weight: 'bold', size: 11 },
+                            formatter: (value, context) => {
+                                const dataIdx = context.dataIndex;
+                                const hasForecast = forecastValues[dataIdx] > 0;
+                                if (context.datasetIndex === 0 && hasForecast) return null;
+                                const total = values[dataIdx] + forecastValues[dataIdx];
+                                if (total === 0) return '';
+                                return isPercent ? total.toFixed(1) + '%' : formatCompactNum(total);
+                            }
+                        }
                     },
-                    scales: { 
-                        x: { 
-                            stacked: true, 
-                            grid: { display: false }, 
-                            ticks: { padding: 5, color: chartColors.text } 
-                        }, 
-                        y: { 
-                            stacked: true, 
-                            beginAtZero: true, 
-                            suggestedMax: topMargin, 
+                    scales: {
+                        x: {
+                            stacked: true,
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: {
+                                padding: 6,
+                                color: chartColors.text,
+                                maxRotation: 0,
+                                autoSkip: false,
+                                font: { size: 11, weight: '600' }
+                            }
+                        },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true,
+                            suggestedMax: topMargin,
+                            border: { display: false },
                             grid: { color: chartColors.grid, borderDash: [4, 4] },
-                            ticks: { color: chartColors.text, callback: v => isPercent ? v + '%' : v } 
-                        } 
+                            ticks: {
+                                color: chartColors.text,
+                                font: { size: 11 },
+                                callback: v => isPercent ? v + '%' : formatCompactNum(v)
+                            }
+                        }
                     }
                 }
             });
+        }
+
+function renderMainStage() {
+            if (!latestCurrentPayload) return;
+
+            const { current, prev, currentDays, prevDays, compareLabel, monthIndex, channelFilter, selectedStart, actualEnd } = latestCurrentPayload;
+            const meta = METRIC_META[activeCurrentMetric] || METRIC_META.reach;
+
+            document.querySelectorAll('#kpi-cards-grid .kpi-card').forEach(card => {
+                card.classList.toggle('active', card.dataset.metric === activeCurrentMetric);
+            });
+
+            const dotEl = document.getElementById('stage-dot');
+            const titleEl = document.getElementById('stage-title');
+            const subEl = document.getElementById('stage-subtitle');
+            const metaEl = document.getElementById('stage-compare-meta');
+            const chartCard = document.getElementById('stage-chart-card');
+            const breakdownCard = document.getElementById('stage-breakdown-card');
+            const breakdownTitle = document.getElementById('stage-breakdown-title');
+
+            if (dotEl) dotEl.style.backgroundColor = meta.color;
+            if (titleEl) titleEl.innerText = meta.title;
+
+            const chLabel = channelFilter === 'all' ? 'Все каналы' : channelName(monthIndex, channelFilter);
+            if (subEl) subEl.innerText = `${formatShortDate(selectedStart)}–${formatShortDate(actualEnd)} · ${chLabel}`;
+
+            const prevBucket = prev?.[activeCurrentMetric];
+            if (metaEl) {
+                if (prevBucket && prevBucket.tot) {
+                    const prevValText = meta.isPercent
+                        ? formatPerc(prevBucket.tot)
+                        : `${formatNum(prevBucket.tot)} (${formatNum(prevBucket.tot / Math.max(1, prevDays))}/д)`;
+                    metaEl.innerText = `Прошлый период (${compareLabel}): ${prevValText}`;
+                } else {
+                    metaEl.innerText = `Сравнение: ${compareLabel} (нет данных)`;
+                }
+            }
+
+            const showBreakdown = meta.hasBreakdown && channelFilter === 'all';
+            if (breakdownCard) breakdownCard.classList.toggle('hidden', !showBreakdown);
+            if (chartCard) {
+                chartCard.classList.toggle('lg:col-span-8', showBreakdown);
+                chartCard.classList.toggle('lg:col-span-12', !showBreakdown);
+            }
+
+            const activeBucket = current[activeCurrentMetric];
+            renderLine('stage-line-chart', current.labels, activeBucket.t, meta.color, meta.isPercent);
+
+            if (showBreakdown) {
+                if (breakdownTitle) breakdownTitle.innerText = meta.breakdownTitle;
+                renderPie('stage-breakdown-list', activeBucket.byC, monthIndex, meta.isPercent);
+            }
         }
 
         function processCurrentMonthData() {
@@ -1290,13 +1506,12 @@
                 const selectedEnd = dateOnly(selectedDates[1]);
                 const actualEnd = getActualEndDate(selectedStart, selectedEnd);
 
-                updateMonthLabel(selectedStart);
+                if (currentTab === 'current') updateMonthLabel(selectedStart);
 
                 const monthIndex = findMonthIndexByDate(selectedStart);
                 const channelFilterEl = document.getElementById('current-channel');
                 const prevSelection = channelFilterEl.value;
 
-                // Обновляем список каналов даже если стартовый месяц еще не создан
                 updateChannelDropdown(monthIndex, prevSelection);
                 const channelFilter = channelFilterEl.value;
 
@@ -1315,45 +1530,54 @@
 
                 document.getElementById('val-reach').innerText = formatNum(current.reach.tot);
                 document.getElementById('diff-reach').innerHTML = getCompareBadge(current.reach.tot, prev?.reach?.tot, currentDays, prevDays, false, compareLabel);
-                renderPie('pie-reach', current.reach.byC, monthIndex);
-                renderLine('line-reach', current.labels, current.reach.t, '#8b5cf6');
 
                 document.getElementById('val-leads').innerText = formatNum(current.leads.tot);
                 document.getElementById('diff-leads').innerHTML = getCompareBadge(current.leads.tot, prev?.leads?.tot, currentDays, prevDays, false, compareLabel);
-                renderPie('pie-leads', current.leads.byC, monthIndex);
-                renderLine('line-leads', current.labels, current.leads.t, '#3b82f6');
 
                 document.getElementById('val-subs').innerText = formatNum(current.subs.tot);
                 document.getElementById('diff-subs').innerHTML = getCompareBadge(current.subs.tot, prev?.subs?.tot, currentDays, prevDays, false, compareLabel);
-                renderPie('pie-subs', current.subs.byC, monthIndex);
-                renderLine('line-subs', current.labels, current.subs.t, '#10b981');
 
                 document.getElementById('val-err').innerText = formatPerc(current.err.tot);
                 document.getElementById('diff-err').innerHTML = getCompareBadge(current.err.tot, prev?.err?.tot, currentDays, prevDays, true, compareLabel);
-                renderPie('pie-err', current.err.byC, monthIndex, true);
-                renderLine('line-err', current.labels, current.err.t, '#64748b', true);
-                
+
                 const cName = channelFilter !== 'all' ? channelName(monthIndex, channelFilter).toLowerCase() : '';
                 const cardVisits = document.getElementById('card-profile-visits');
                 const cardDzen = document.getElementById('card-dzen-metrics');
+                const kpiGrid = document.getElementById('kpi-cards-grid');
 
                 const isInstaOrVk = cName.includes('инстаграм') || cName.includes('instagram') || cName.includes('вк') || cName.includes('vk');
                 const isDzen = cName.includes('дзен') || cName.includes('dzen');
 
-                if (cardVisits) cardVisits.classList.toggle('hidden', !isInstaOrVk);
-                if (cardDzen) cardDzen.classList.toggle('hidden', !isDzen);
+                if (cardVisits) {
+                    cardVisits.classList.toggle('hidden', !isInstaOrVk);
+                    cardVisits.classList.toggle('flex', isInstaOrVk);
+                }
+                if (cardDzen) {
+                    cardDzen.classList.toggle('hidden', !isDzen);
+                    cardDzen.classList.toggle('flex', isDzen);
+                }
+                if (kpiGrid) {
+                    const hasExtraCard = isInstaOrVk || isDzen;
+                    kpiGrid.classList.toggle('lg:grid-cols-5', hasExtraCard);
+                    kpiGrid.classList.toggle('lg:grid-cols-4', !hasExtraCard);
+                }
 
                 if (isInstaOrVk) {
                     document.getElementById('val-visits').innerText = formatNum(current.visits.tot);
                     document.getElementById('diff-visits').innerHTML = getCompareBadge(current.visits.tot, prev?.visits?.tot, currentDays, prevDays, false, compareLabel);
-                    renderLine('line-visits', current.labels, current.visits.t, '#a855f7'); 
+                } else if (activeCurrentMetric === 'visits') {
+                    activeCurrentMetric = 'reach';
                 }
 
                 if (isDzen) {
                     document.getElementById('val-dzen-reads').innerText = formatPerc(current.dzenReads.tot);
                     document.getElementById('diff-dzen-reads').innerHTML = getCompareBadge(current.dzenReads.tot, prev?.dzenReads?.tot, currentDays, prevDays, true, compareLabel);
-                    renderLine('line-dzen-reads', current.labels, current.dzenReads.t, '#f97316', true); 
+                } else if (activeCurrentMetric === 'dzenReads') {
+                    activeCurrentMetric = 'reach';
                 }
+
+                latestCurrentPayload = { current, prev, currentDays, prevDays, compareLabel, monthIndex, channelFilter, selectedStart, actualEnd };
+                renderMainStage();
 
             } catch (error) {
                 showError(`Критическая ошибка расчетов: ${error.message}`);
@@ -1367,8 +1591,7 @@
             const channelEl = document.getElementById('global-channel');
             const currentChannel = channelEl.value || 'all';
             channelEl.innerHTML = '<option value="all">Все каналы</option>';
-            
-            // Собираем каналы по всем живым месяцам, игнорируя _deleted
+
             const availableChannels = getAllAvailableSMMChannels();
             availableChannels.forEach(({ key, name }) => {
                 const opt = document.createElement('option');
@@ -1378,20 +1601,29 @@
             });
             channelEl.value = [...channelEl.options].some(o => o.value === currentChannel) ? currentChannel : 'all';
 
+            updateYearDropdown();
+
             const activeChannel = channelEl.value;
+            const selectedYear = document.getElementById('global-year').value || 'all';
             const grouping = document.getElementById('global-grouping').value;
+
+            if (currentTab === 'global') {
+                document.getElementById('current-month-label').innerText = selectedYear === 'all' ? 'Все годы' : `${selectedYear} год`;
+            }
 
             const groupedData = {};
 
-            let totalReach = 0; let totalLeads = 0; let totalSubs = 0;
-            let totalErrWeighted = 0; let totalErrWeight = 0; let totalErrSimpleSum = 0; let totalErrSimpleCount = 0;
-            const pieReach = {}; const pieLeads = {}; const pieSubs = {};
+            let totalReach = 0, totalLeads = 0, totalSubs = 0;
+            let totalErrWeighted = 0, totalErrWeight = 0, totalErrSimpleSum = 0, totalErrSimpleCount = 0;
+            const pieReach = {}, pieLeads = {}, pieSubs = {};
 
-            monthsData.forEach((m, mI) => {
-                if (!m || m._deleted) return;
-                const { year, monthIndex } = getMonthYear(m);
-                if (!Number.isFinite(year) || monthIndex < 0) return;
+            const sortedMonths = monthsData
+                .map((m, idx) => ({ m, idx, ...getMonthYear(m) }))
+                .filter(item => item.m && !item.m._deleted && Number.isFinite(item.year) && item.monthIndex >= 0)
+                .filter(item => selectedYear === 'all' || String(item.year) === selectedYear)
+                .sort((a, b) => (a.year * 12 + a.monthIndex) - (b.year * 12 + b.monthIndex));
 
+            sortedMonths.forEach(({ year, monthIndex }) => {
                 const start = new Date(year, monthIndex, 1);
                 const end = new Date(year, monthIndex + 1, 0);
                 const today = todayOnly();
@@ -1400,12 +1632,19 @@
                 if (dateOnly(start) > today) return;
 
                 let groupKey = '';
-                if (grouping === 'month') { groupKey = String(m.name || '').split(' ')[0]; } 
-                else if (grouping === 'quarter') { const q = Math.floor(monthIndex / 3) + 1; groupKey = `Q${q} ${year}`; } 
-                else if (grouping === 'year') { groupKey = `${year}`; }
+                if (grouping === 'month') {
+                    groupKey = selectedYear === 'all'
+                        ? `${ruMonthsShort[monthIndex]} '${String(year).slice(-2)}`
+                        : ruMonthsShort[monthIndex];
+                } else if (grouping === 'quarter') {
+                    const q = Math.floor(monthIndex / 3) + 1;
+                    groupKey = `Q${q} ${year}`;
+                } else if (grouping === 'year') {
+                    groupKey = `${year}`;
+                }
 
                 if (!groupedData[groupKey]) {
-                    groupedData[groupKey] = { 
+                    groupedData[groupKey] = {
                         reach: 0, leads: 0, subs: 0, visits: 0, dzenReadsSum: 0, dzenReadsCount: 0,
                         errWeighted: 0, errWeight: 0, errSimpleSum: 0, errSimpleCount: 0,
                         fcstReach: 0, fcstLeads: 0, fcstSubs: 0, fcstVisits: 0
@@ -1415,11 +1654,10 @@
                 const data = extractSMMRangeMultiMonth(start, actualEnd, activeChannel);
 
                 let fcstReach = 0, fcstLeads = 0, fcstSubs = 0, fcstVisits = 0;
-                
                 if (today >= start && today <= end) {
                     const daysPassed = daysBetweenInclusive(start, actualEnd);
                     const daysInMonth = end.getDate();
-                    
+
                     if (daysPassed > 0 && daysPassed < daysInMonth) {
                         const multiplier = (daysInMonth - daysPassed) / daysPassed;
                         fcstReach = data.reach.tot * multiplier;
@@ -1433,7 +1671,7 @@
                 groupedData[groupKey].leads += data.leads.tot;
                 groupedData[groupKey].subs += data.subs.tot;
                 groupedData[groupKey].visits += data.visits.tot;
-                
+
                 groupedData[groupKey].fcstReach += fcstReach;
                 groupedData[groupKey].fcstLeads += fcstLeads;
                 groupedData[groupKey].fcstSubs += fcstSubs;
@@ -1447,8 +1685,13 @@
                 groupedData[groupKey].dzenReadsSum += data.dzenReads.errSimpleSum;
                 groupedData[groupKey].dzenReadsCount += data.dzenReads.errSimpleCount;
 
-                totalReach += data.reach.tot; totalLeads += data.leads.tot; totalSubs += data.subs.tot;
-                totalErrWeighted += data.err.errWeighted; totalErrWeight += data.err.errWeight; totalErrSimpleSum += data.err.errSimpleSum; totalErrSimpleCount += data.err.errSimpleCount;
+                totalReach += data.reach.tot;
+                totalLeads += data.leads.tot;
+                totalSubs += data.subs.tot;
+                totalErrWeighted += data.err.errWeighted;
+                totalErrWeight += data.err.errWeight;
+                totalErrSimpleSum += data.err.errSimpleSum;
+                totalErrSimpleCount += data.err.errSimpleCount;
 
                 Object.keys(data.reach.byC || {}).forEach(k => pieReach[k] = (pieReach[k] || 0) + data.reach.byC[k]);
                 Object.keys(data.leads.byC || {}).forEach(k => pieLeads[k] = (pieLeads[k] || 0) + data.leads.byC[k]);
@@ -1456,7 +1699,19 @@
             });
 
             const labels = Object.keys(groupedData);
-            
+
+            // Широкие графики для помесячного вида, 2 колонки — для кварталов и лет
+            const chartsGrid = document.getElementById('global-charts-grid');
+            if (chartsGrid) {
+                chartsGrid.classList.toggle('lg:grid-cols-2', grouping !== 'month');
+            }
+
+            // Горизонтальный скролл на мобильных, если столбцов много
+            const minW = labels.length > 6 ? Math.max(540, labels.length * 58) : 0;
+            document.querySelectorAll('.global-chart-inner').forEach(el => {
+                el.style.minWidth = minW ? `${minW}px` : '';
+            });
+
             const arrReach = labels.map(k => groupedData[k].reach);
             const arrLeads = labels.map(k => groupedData[k].leads);
             const arrSubs = labels.map(k => groupedData[k].subs);
@@ -1470,20 +1725,19 @@
             const arrReachFcst = labels.map(k => groupedData[k].fcstReach);
             const arrLeadsFcst = labels.map(k => groupedData[k].fcstLeads);
             const arrSubsFcst = labels.map(k => groupedData[k].fcstSubs);
-            const arrErrFcst = labels.map(k => 0);
+            const arrErrFcst = labels.map(() => 0);
             const arrVisits = labels.map(k => groupedData[k].visits);
             const arrVisitsFcst = labels.map(k => groupedData[k].fcstVisits);
-            
             const arrDzenReads = labels.map(k => {
                 const g = groupedData[k];
                 return g.dzenReadsCount > 0 ? g.dzenReadsSum / g.dzenReadsCount : 0;
             });
-            const arrDzenReadsFcst = labels.map(k => 0);
+            const arrDzenReadsFcst = labels.map(() => 0);
 
             document.getElementById('global-tot-reach').innerText = formatNum(totalReach);
             document.getElementById('global-tot-leads').innerText = formatNum(totalLeads);
             document.getElementById('global-tot-subs').innerText = formatNum(totalSubs);
-            
+
             const finalErr = totalErrWeight > 0 ? (totalErrWeighted / totalErrWeight) : (totalErrSimpleCount > 0 ? totalErrSimpleSum / totalErrSimpleCount : 0);
             document.getElementById('global-tot-err').innerText = formatPerc(finalErr);
 
@@ -1520,7 +1774,13 @@
         document.getElementById('global-channel').addEventListener('change', (e) => {
             updateActualDateUI(e.target.value); renderGlobalData();
         });
-        document.getElementById('global-grouping').addEventListener('change', () => { renderGlobalData(); });
+        document.getElementById('global-year').addEventListener('change', () => { renderGlobalData(); });
+        document.getElementById('global-grouping').addEventListener('change', (e) => {
+            if (e.target.value === 'year') {
+                document.getElementById('global-year').value = 'all';
+            }
+            renderGlobalData();
+        });
 
         onAuthStateChanged(auth, (user) => {
             if (!user) {
@@ -1574,60 +1834,6 @@
                 showError('Доступ запрещен. Проверьте Firebase Rules и whitelist Google-аккаунта.');
             });
         });
-
-        // ============================================
-        // ЛОГИКА ШАПОК ПРИ СКРОЛЛЕ
-        // ============================================
-        let lastScrollY = 0;
-        const subHeader = document.getElementById('dynamic-header');
-
-        window.initScrollLayout = () => {
-            const navH = 64; 
-            
-            let headerH = subHeader ? subHeader.offsetHeight : 0;
-            if (headerH === 0) headerH = window.innerWidth < 640 ? 120 : 80;
-
-            document.querySelectorAll('.scroll-area').forEach(area => {
-                let spacer = area.querySelector('.safe-spacer');
-                if (!spacer) {
-                    spacer = document.createElement('div');
-                    spacer.className = 'safe-spacer shrink-0 w-full transition-all';
-                    area.insertBefore(spacer, area.firstChild);
-                }
-                spacer.style.height = (navH + headerH + 24) + 'px';
-            });
-        };
-
-        function handleScroll(e) {
-            const target = e.target;
-            const currentScrollY = target.scrollTop;
-            const maxScroll = target.scrollHeight - target.clientHeight;
-
-            if (currentScrollY <= 0 || currentScrollY >= maxScroll - 5) return;
-            if (Math.abs(currentScrollY - lastScrollY) <= 5) return;
-
-            if (currentScrollY > lastScrollY && currentScrollY > 60) {
-                if (subHeader) subHeader.style.transform = 'translateY(-100%)';
-            } else {
-                if (subHeader) subHeader.style.transform = 'translateY(0)';
-            }
-            lastScrollY = currentScrollY;
-        }
-
-        const viewCurrent = document.getElementById('view-current');
-        const viewGlobal = document.getElementById('view-global');
-
-        if (viewCurrent) viewCurrent.addEventListener('scroll', handleScroll, { passive: true });
-        if (viewGlobal) viewGlobal.addEventListener('scroll', handleScroll, { passive: true });
-
-        const dashScreen = document.getElementById('dashboard-screen');
-        if (dashScreen) {
-            new MutationObserver(window.initScrollLayout).observe(dashScreen, { attributes: true, attributeFilter: ['class'] });
-        }
-        
-        window.addEventListener('resize', window.initScrollLayout);
-        setTimeout(window.initScrollLayout, 100);
-        // ============================================
 
     </script>
 </body>
